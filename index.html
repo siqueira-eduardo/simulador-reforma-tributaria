@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador da Reforma Tributária — CBS e IBS</title>
+<meta name="description" content="Simule CBS e IBS em 2026 (ano-teste, alíquotas oficiais) e 2027 (simulação) para um produto da sua loja.">
+<style>
+:root{--azul:#0b3d66;--verde:#0e7c4a;--fundo:#f4f6f8;--texto:#1c2733;--borda:#d7dee6;--aviso:#fff7e0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.5}
+header{background:var(--azul);color:#fff;padding:28px 16px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+header h1{margin:0 0 6px;font-size:1.6rem}
+header p{margin:0;opacity:.92}
+main{padding:20px 0 40px}
+.card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:12px;font-size:1.05rem;border:1px solid var(--borda);border-radius:10px;background:#fff}
+button{width:100%;margin-top:18px;padding:14px;font-size:1.1rem;font-weight:700;color:#fff;background:var(--verde);border:0;border-radius:10px;cursor:pointer}
+button:active{transform:scale(.99)}
+.exemplos{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.exemplos button{width:auto;margin:0;padding:8px 12px;font-size:.9rem;font-weight:600;background:#e8eef4;color:var(--azul)}
+.erro{display:none;background:#fdecea;border:1px solid #f3c2bd;color:#8c1d12;border-radius:10px;padding:12px;margin-top:14px}
+.resultado{display:none}
+.anos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.anos{grid-template-columns:1fr}}
+.ano{border:1px solid var(--borda);border-radius:12px;padding:16px}
+.ano h3{margin:0 0 2px;font-size:1.05rem}
+.selo{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;margin-bottom:10px}
+.oficial{background:#e2f2e8;color:var(--verde)}
+.simulado{background:#fdeeda;color:#9a5b00}
+.total{font-size:1.9rem;font-weight:800;color:var(--azul)}
+.linha{display:flex;justify-content:space-between;border-top:1px dashed var(--borda);padding:6px 0;font-size:.95rem}
+.aviso{background:var(--aviso);border:1px solid #ecd9a0;border-radius:12px;padding:16px;font-size:.95rem}
+footer{font-size:.9rem;color:#51606e;padding:0 0 32px}
+a{color:var(--azul)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Simulador da Reforma Tributária</h1>
+<p>Quanto de CBS + IBS incide num produto da sua loja: 2026, o ano-teste, e a simulação de 2027.</p>
+</div></header>
+<main><div class="wrap">
+
+<section class="card">
+<label for="produto">Produto (descrição)</label>
+<input id="produto" type="text" placeholder="Ex.: saco de cimento 50 kg" autocomplete="off">
+<label for="preco">Preço / base de cálculo (R$)</label>
+<input id="preco" type="text" inputmode="decimal" placeholder="Ex.: 38,00" autocomplete="off">
+<label for="categoria">Categoria do produto</label>
+<select id="categoria">
+<option value="integral">Tributação integral (sem redução)</option>
+<option value="reducao60">Redução de 60% da alíquota</option>
+<option value="cesta">Cesta básica — alíquota zero (redução de 100%)</option>
+</select>
+<button id="calcular" type="button">Calcular CBS + IBS</button>
+<div class="exemplos">
+<button type="button" data-ex="cimento">Exemplo: cimento R$ 38</button>
+<button type="button" data-ex="geladeira">Exemplo: geladeira R$ 2.499</button>
+<button type="button" data-ex="arroz">Exemplo: arroz R$ 25</button>
+</div>
+<div class="erro" id="erro"></div>
+</section>
+
+<section class="card resultado" id="resultado">
+<h2 id="titulo-resultado" style="margin-top:0"></h2>
+<div class="anos">
+<div class="ano">
+<h3>2026 — ano-teste</h3>
+<span class="selo oficial">ALÍQUOTAS OFICIAIS</span>
+<div class="total" id="total-2026"></div>
+<div class="linha"><span>CBS (0,9%)</span><strong id="cbs-2026"></strong></div>
+<div class="linha"><span>IBS estadual (0,1%)</span><strong id="ibsuf-2026"></strong></div>
+<div class="linha"><span>IBS municipal (0%)</span><strong id="ibsmun-2026"></strong></div>
+</div>
+<div class="ano">
+<h3>2027 — virada do federal</h3>
+<span class="selo simulado">SIMULAÇÃO</span>
+<div class="total" id="total-2027"></div>
+<div class="linha"><span>CBS (10,4%)</span><strong id="cbs-2027"></strong></div>
+<div class="linha"><span>IBS estadual (0,05%)</span><strong id="ibsuf-2027"></strong></div>
+<div class="linha"><span>IBS municipal (0,05%)</span><strong id="ibsmun-2027"></strong></div>
+</div>
+</div>
+<p style="margin-bottom:0">2026 usa as alíquotas oficiais cadastradas na calculadora da Receita Federal. 2027 é <strong>simulação</strong> com as alíquotas anunciadas até dezembro de 2026 — muda se a alíquota de referência mudar. CBS/IBS são calculados por fora e geram crédito na cadeia: o efeito líquido na sua loja depende também das suas compras.</p>
+</section>
+
+<section class="aviso">
+<strong>Isto é uma simulação, não é consultoria tributária.</strong> A classificação de cada produto (NCM, CST, cClassTrib), a decisão de regime e o recolhimento são da empresa com o seu contador habilitado. Este simulador cobre só as categorias acima; regimes especiais, Imposto Seletivo, monofásicos, créditos presumidos e o Simples Nacional ficam fora — e quem decide esses casos é o contador.
+</section>
+
+</div></main>
+<footer><div class="wrap">
+<p>Como o cálculo é feito: este site aplica, no seu navegador, as alíquotas e reduções oficiais conferidas na <a href="https://github.com/ReceitaFederal/calculadora-rtc-regime-regular" target="_blank" rel="noopener">Calculadora de Tributos da Receita Federal</a> (código aberto, licença MIT, Portaria Cotec nº 342/2026), executada e validada em 18/12/2026. Ele <strong>não chama a API oficial</strong> a cada cálculo. Feito por Eduardo Silva de Siqueira, Ouricuri/PE.</p>
+</div></footer>
+
+<script>
+var REDUCOES = { integral: 0, reducao60: 0.60, cesta: 1.00 };
+var ALIQUOTAS = {
+  2026: { cbs: 0.009, ibsUF: 0.001, ibsMun: 0 },
+  2027: { cbs: 0.104, ibsUF: 0.0005, ibsMun: 0.0005 }
+};
+function arredondar(v){ return Math.round((v + Number.EPSILON) * 100) / 100; }
+function reais(v){ return v.toLocaleString("pt-BR", {style:"currency", currency:"BRL"}); }
+function calcularAno(base, reducao, ano){
+  var a = ALIQUOTAS[ano], fator = 1 - reducao;
+  var cbs = arredondar(base * a.cbs * fator);
+  var ibsUF = arredondar(base * a.ibsUF * fator);
+  var ibsMun = arredondar(base * a.ibsMun * fator);
+  return { cbs: cbs, ibsUF: ibsUF, ibsMun: ibsMun, total: arredondar(cbs + ibsUF + ibsMun) };
+}
+function lerPreco(texto){
+  var t = String(texto).trim().replace(/R\$\s*/i, "").replace(/\s/g, "");
+  if (!t) return NaN;
+  if (t.indexOf(",") >= 0) t = t.replace(/\./g, "").replace(",", ".");
+  var v = Number(t);
+  return v;
+}
+function mostrarErro(msg){
+  var e = document.getElementById("erro");
+  e.textContent = msg; e.style.display = "block";
+  document.getElementById("resultado").style.display = "none";
+}
+function calcular(){
+  var produto = document.getElementById("produto").value.trim();
+  var preco = lerPreco(document.getElementById("preco").value);
+  var categoria = document.getElementById("categoria").value;
+  if (!isFinite(preco) || preco <= 0){
+    mostrarErro("Informe um preço válido, maior que zero. Ex.: 38,00");
+    return;
+  }
+  if (preco > 100000000){
+    mostrarErro("Preço alto demais para esta simulação. Confira o valor digitado.");
+    return;
+  }
+  document.getElementById("erro").style.display = "none";
+  var reducao = REDUCOES[categoria];
+  [2026, 2027].forEach(function(ano){
+    var r = calcularAno(preco, reducao, ano);
+    document.getElementById("total-" + ano).textContent = reais(r.total);
+    document.getElementById("cbs-" + ano).textContent = reais(r.cbs);
+    document.getElementById("ibsuf-" + ano).textContent = reais(r.ibsUF);
+    document.getElementById("ibsmun-" + ano).textContent = reais(r.ibsMun);
+  });
+  document.getElementById("titulo-resultado").textContent =
+    (produto ? produto + " — " : "") + "base de " + reais(preco);
+  var res = document.getElementById("resultado");
+  res.style.display = "block";
+  res.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+document.getElementById("calcular").addEventListener("click", calcular);
+document.getElementById("preco").addEventListener("keydown", function(e){ if (e.key === "Enter") calcular(); });
+var EXEMPLOS = {
+  cimento: { produto: "Saco de cimento 50 kg", preco: "38,00", categoria: "integral" },
+  geladeira: { produto: "Geladeira frost free", preco: "2.499,00", categoria: "integral" },
+  arroz: { produto: "Arroz polido 5 kg (cesta básica)", preco: "25,00", categoria: "cesta" }
+};
+document.querySelectorAll("[data-ex]").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    var ex = EXEMPLOS[btn.getAttribute("data-ex")];
+    document.getElementById("produto").value = ex.produto;
+    document.getElementById("preco").value = ex.preco;
+    document.getElementById("categoria").value = ex.categoria;
+    calcular();
+  });
+});
+</script>
+</body>
+</html>
